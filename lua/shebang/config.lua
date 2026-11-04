@@ -1,6 +1,6 @@
 ---@module 'shebang._meta'
 
-local Util = require('shebang.util')
+local validate = require('shebang.util').validate
 
 ---@class Shebang.Config
 local M = {}
@@ -24,7 +24,7 @@ end
 ---@param mode string
 ---@return string mode
 function M.check_mode(mode)
-  Util.validate({ mode = { mode, { 'string' } } })
+  validate({ mode = { mode, { 'string' } } })
 
   if mode:len() ~= 3 then
     mode = M.get_defaults().file_mode
@@ -40,12 +40,13 @@ function M.check_mode(mode)
   return mode
 end
 
----@param opts? ShebangOpts
+---@param opts ShebangOpts
+---@overload fun()
 function M.setup(opts)
-  Util.validate({ opts = { opts, { 'table', 'nil' }, true } })
+  validate({ opts = { opts, { 'table', 'nil' }, true } })
   opts = opts or {}
 
-  Util.validate({
+  validate({
     ['opts.env'] = { opts.env, { 'boolean', 'nil' }, true },
     ['opts.auto_make_executable'] = { opts.auto_make_executable, { 'boolean', 'nil' }, true },
     ['opts.file_mode'] = { opts.file_mode, { 'string', 'nil' }, true },

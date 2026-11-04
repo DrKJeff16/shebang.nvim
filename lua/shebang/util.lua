@@ -375,6 +375,22 @@ function M.exe_path(exe)
   return split[#split]
 end
 
+---@param path string
+---@param mods string
+---@return string stripped_path
+---@overload fun(path: string): stripped_path: string
+---@nodiscard
+function M.strip_slash(path, mods)
+  M.validate({
+    path = { path, { 'string', 'nil' }, true },
+    mods = { mods, { 'string', 'nil' }, true },
+  })
+
+  local slash = M.is_windows() and '\\' or '/'
+  path = M.rstrip(slash, vim.fn.fnamemodify(path, ':p'))
+  return M.rstrip(slash, vim.fn.fnamemodify(path, (mods and mods ~= '') and mods or ':p'))
+end
+
 ---@generic T: table, V
 ---@param t T
 ---@param k string|integer

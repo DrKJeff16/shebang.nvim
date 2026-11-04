@@ -1,11 +1,10 @@
-local Util = require('shebang.util')
-
 ---@generic T: table, F
 ---@param t T
 ---@param k any
 ---@param fallback F
 ---@return F fallback
 local function get(t, k, fallback)
+  local Util = require('shebang.util')
   return Util.get(t, k, function()
     return Util.rawset(t, k, fallback)
   end, true)
@@ -21,6 +20,7 @@ local M = {}
 
 setmetatable(M, {
   __index = function(self, k) ---@param self Shebang
+    local Util = require('shebang.util')
     local raw = Util.get(self, k)
     if raw ~= nil then
       return raw
