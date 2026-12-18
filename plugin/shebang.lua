@@ -59,7 +59,7 @@ end, {
       end
     elseif
       #args == 2
-      or (#args == 3 and (vim.startswith(args[2], 'mode=')) or vim.startswith(args[2], 'auto_save='))
+      or (#args == 3 and (vim.startswith(args[2], 'mode=') or vim.startswith(args[2], 'auto_save=')))
       or (#args == 4 and (vim.startswith(args[3], 'mode=') or vim.startswith(args[3], 'auto_save=')))
     then
       for v in pairs(require('shebang.core').langs_dict) do

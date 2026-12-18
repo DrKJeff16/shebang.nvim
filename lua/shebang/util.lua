@@ -4,8 +4,9 @@
 local M = {}
 
 ---@param nums number[]|number
----@param cond? boolean
+---@param cond boolean
 ---@return boolean int
+---@overload fun(nums: number[]|number): int: boolean
 ---@nodiscard
 function M.is_int(nums, cond)
   M.validate({
@@ -44,17 +45,19 @@ function M.optget(option, param, param_value)
   end
   if param == 'scope' then
     param_value = param_value or 'local'
-    if not vim.list_contains({ 'global', 'local' }, param_value) then
-      error(('Bad param value `%s`\nCan only accept `global` or `local`!'):format(vim.inspect(param_value)))
-    end
+    assert(
+      vim.list_contains({ 'global', 'local' }, param_value),
+      ('Bad param value `%s`\nCan only accept `global` or `local`!'):format(vim.inspect(param_value))
+    )
   end
-  if param == 'ft' and (not param_value or type(param_value) ~= 'string') then
-    error('Missing/bad value for `ft` parameter!')
+  if param == 'ft' then
+    assert(param_value and type(param_value) == 'string', 'Missing/bad value for `ft` parameter')
   end
   if vim.list_contains({ 'win', 'buf' }, param) then
-    if not (param_value and type(param_value) == 'number' and M.is_int(param_value, param_value >= 0)) then
-      error('Missing/bad value for `win`/`buf` parameter!')
-    end
+    assert(
+      param_value and type(param_value) == 'number' and M.is_int(param_value, param_value >= 0),
+      'Missing/bad value for `win`/`buf` parameter!'
+    )
   end
 
   return vim.api.nvim_get_option_value(option, { [param] = param_value })
@@ -70,26 +73,28 @@ function M.optset(option, value, param, param_value)
     param = { param, { 'string', 'nil' }, true },
     param_value = { param_value, { 'string', 'number', 'nil' }, true },
   })
-  if value == nil then
-    error('Empty option value is unacceptable!')
-  end
   param = param or 'buf'
-  if not vim.list_contains({ 'scope', 'ft', 'buf', 'win' }, param) then
-    error(('Bad parameter: `%s`\nCan only accept `scope`, `ft`, `buf` or `win`!'):format(vim.inspect(param)))
-  end
+
+  assert(value ~= nil, 'Empty option value is unacceptable')
+  assert(
+    vim.list_contains({ 'scope', 'ft', 'buf', 'win' }, param),
+    ('Bad parameter: `%s`\nCan only accept `scope`, `ft`, `buf` or `win`!'):format(vim.inspect(param))
+  )
   if param == 'scope' then
     param_value = param_value or 'local'
-    if not vim.list_contains({ 'global', 'local' }, param_value) then
-      error(('Bad param value `%s`\nCan only accept `global` or `local`!'):format(vim.inspect(param_value)))
-    end
+    assert(
+      vim.list_contains({ 'global', 'local' }, param_value),
+      ('Bad param value `%s`\nCan only accept `global` or `local`!'):format(vim.inspect(param_value))
+    )
   end
-  if param == 'ft' and (not param_value or type(param_value) ~= 'string') then
-    error('Missing/bad value for `ft` parameter!')
+  if param == 'ft' then
+    assert(param_value and type(param_value) == 'string', 'Missing/bad value for `ft` parameter!')
   end
   if vim.list_contains({ 'win', 'buf' }, param) then
-    if not (param_value and type(param_value) == 'number' and M.is_int(param_value, param_value >= 0)) then
-      error('Missing/bad value for `win`/`buf` parameter!')
-    end
+    assert(
+      param_value and type(param_value) == 'number' and M.is_int(param_value, param_value >= 0),
+      'Missing/bad value for `win`/`buf` parameter!'
+    )
   end
 
   vim.api.nvim_set_option_value(option, value, { [param] = param_value })
@@ -99,9 +104,7 @@ end
 ---@return string[] trimmed_list
 function M.trimempty(list)
   M.validate({ list = { list, { 'table' } } })
-  if not vim.islist(list) then
-    error('Parameter table is not list-like!')
-  end
+  assert(vim.islist(list), 'Parameter table is not list-like!')
 
   local trimmed_list = {} ---@type string[]
   if #list == 0 then
@@ -159,6 +162,8 @@ end
 ---@param feature string
 ---@return boolean has
 function M.vim_has(feature)
+  M.validate({ feature = { feature, { 'string' } } })
+
   return vim.fn.has(feature) == 1
 end
 
@@ -190,9 +195,6 @@ end
 ---@return integer len
 function M.get_dict_size(T)
   M.validate({ T = { T, { 'table' } } })
-  if vim.tbl_isempty(T) then
-    return 0
-  end
 
   local len = 0
   for _ in pairs(T) do
@@ -208,9 +210,9 @@ end
 ---If the data passed to the function is not a table,
 ---an error will be raised.
 --- ---
----@generic T
----@param T T[]
----@return T[] T
+---@generic T: table
+---@param T T
+---@return T T
 function M.reverse(T)
   M.validate({ T = { T, { 'table' } } })
   if vim.tbl_isempty(T) then
@@ -227,7 +229,8 @@ end
 ---Checks if module `mod` exists to be imported.
 --- ---
 ---@overload fun(mod: string, ret?: false): exists: boolean
----@overload fun(mod: string, ret: true): exists: boolean, module: unknown?
+---@overload fun(mod: string, ret: true): exists: boolean, module: unknown|nil|?
+---@nodiscard
 function M.mod_exists(mod, ret)
   M.validate({
     mod = { mod, { 'string' } },
@@ -252,11 +255,14 @@ end
 ---@param data any The data to be type-checked
 ---@return boolean correct_type
 function M.is_type(t, data)
+  M.validate({ t = { t, { 'string' } } })
+
   return data ~= nil and type(data) == t
 end
 
 ---@param exe string[]|string
 ---@return boolean is_executable
+---@nodiscard
 function M.executable(exe)
   M.validate({ exe = { exe, { 'string', 'table' } } })
 
